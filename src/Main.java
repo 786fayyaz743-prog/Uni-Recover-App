@@ -1,33 +1,50 @@
 
-import models.ClaimRequest;
+import models.Student;
+import models.Admin;
+import models.Person;
+import services.AuthService;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        ClaimRequest claim = new ClaimRequest(
-                "C001",
-                "F001",
+        AuthService authService = new AuthService();
+
+        Student student = new Student(
+                "Ali",
+                "ali@university.edu",
                 "ST101",
-                "Brown wallet with a university card"
+                "Software Engineering",
+                "3rd"
         );
 
-        System.out.println("Initial Status: "
-                + claim.getStatus());
+        Admin admin = new Admin(
+                "Ahmed",
+                "admin@university.edu",
+                "AD101",
+                "Super Admin"
+        );
 
-        // Admin approves the claim
-        claim.approve("Details verified by admin.");
+        // Register demo users
+        authService.registerUser(student, "12345");
+        authService.registerUser(admin, "admin123");
 
-        System.out.println("After Approval: "
-                + claim.getStatus());
+        // Test student login
+        Person user1 = authService.login("ST101", "12345");
 
-        // Item is handed over
-        claim.markAsHandedOver();
+        if (user1 != null) {
+            System.out.println("Login successful!");
+            System.out.println("Name: " + user1.getName());
+            System.out.println("Role: " + user1.getRole());
+        } else {
+            System.out.println("Invalid login!");
+        }
 
-        System.out.println("Final Status: "
-                + claim.getStatus());
+        // Test incorrect password
+        Person user2 = authService.login("ST101", "wrong");
 
-        System.out.println("Admin Remarks: "
-                + claim.getAdminRemarks());
+        if (user2 == null) {
+            System.out.println("Incorrect password rejected.");
+        }
     }
 }
