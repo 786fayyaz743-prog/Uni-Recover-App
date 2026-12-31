@@ -1,31 +1,33 @@
 
-import models.Person;
-import models.Student;
-import models.Admin;
+import models.ClaimRequest;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        Student student = new Student(
-                "Ali",
-                "ali@university.edu",
+        ClaimRequest claim = new ClaimRequest(
+                "C001",
+                "F001",
                 "ST101",
-                "Software Engineering",
-                "3rd"
+                "Brown wallet with a university card"
         );
 
-        Admin admin = new Admin(
-                "Ahmed",
-                "admin@university.edu",
-                "AD101",
-                "Super Admin"
-        );
+        System.out.println("Initial Status: "
+                + claim.getStatus());
 
-        Person p1 = student;
-        Person p2 = admin;
+        // Admin approves the claim
+        claim.approve("Details verified by admin.");
 
-        System.out.println("Student: " + p1.getRole());
-        System.out.println("Admin: " + p2.getRole());
+        System.out.println("After Approval: "
+                + claim.getStatus());
+
+        // Item is handed over
+        claim.markAsHandedOver();
+
+        System.out.println("Final Status: "
+                + claim.getStatus());
+
+        System.out.println("Admin Remarks: "
+                + claim.getAdminRemarks());
     }
 }
