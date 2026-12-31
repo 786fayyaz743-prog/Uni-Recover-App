@@ -1,61 +1,71 @@
 
-import models.Item;
-import models.LostItem;
 import models.FoundItem;
+import models.ClaimRequest;
 import services.ItemService;
+import services.ClaimService;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        ItemService service = new ItemService();
+        ItemService itemService = new ItemService();
 
-        LostItem laptop = new LostItem(
-                "L001",
-                "Laptop",
-                "Black HP laptop",
-                "Library",
-                "31-12-2026",
-                "ST101",
-                "No reward"
-        );
+        ClaimService claimService =
+                new ClaimService(itemService);
 
+        // Create and register a found item
         FoundItem wallet = new FoundItem(
                 "F001",
-                "Wallet",
-                "Brown leather wallet",
+                "Brown Wallet",
+                "Leather wallet",
                 "Cafeteria",
                 "31-12-2026",
                 "ST102",
                 "Security Office"
         );
 
-        // Add items
-        service.addItem(laptop);
-        service.addItem(wallet);
+        itemService.addItem(wallet);
 
-        // Display all items
-        System.out.println("ALL ITEMS:");
+        // Student submits a claim
+        boolean submitted = claimService.submitClaim(
+                "F001",
+                "ST101",
+                "Wallet contains my university card"
+        );
 
-        for (Item item : service.getAllItems()) {
-            System.out.println(item.getDisplaySummary());
-        }
+        System.out.println("Claim Submitted: " + submitted);
 
-        // Search an item
-        System.out.println("\nSEARCH RESULTS:");
+        // Get the generated claim
+        ClaimRequest claim =
+                claimService.getAllClaims().get(0);
 
-        for (Item item : service.searchItems("Laptop")) {
-            System.out.println(item.getItemName());
-        }
+        System.out.println("Claim ID: "
+                + claim.getClaimId());
 
-        // Display found items
-        System.out.println("\nFOUND ITEMS: "
-                + service.getFoundItems().size());
+        System.out.println("Initial Status: "
+                + claim.getStatus());
 
-        // Update status
-        service.updateItemStatus("F001", "Claimed");
+        // Admin approves claim
+        boolean approved = claimService.approveClaim(
+                claim.getClaimId(),
+                "Identifying details reviewed."
+        );
 
-        System.out.println("Wallet Status: "
-                + service.findItemById("F001").getStatus());
+        System.out.println("Approved: " + approved);
+
+        // Admin confirms physical handover
+        boolean handedOver =
+                claimService.completeHandover(
+                        claim.getClaimId()
+                );
+
+        System.out.println("Handover Completed: "
+                + handedOver);
+
+        System.out.println("Final Claim Status: "
+                + claim.getStatus());
+
+        System.out.println("Final Item Status: "
+                + wallet.getStatus());
     }
 }
