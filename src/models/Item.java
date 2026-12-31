@@ -1,7 +1,7 @@
 
 package models;
 
-public abstract class Item {
+public abstract class Item implements java.io.Serializable {
 
     private String itemId;
     private String itemName;

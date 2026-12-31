@@ -1,7 +1,7 @@
 
 package models;
 
-public class ClaimRequest {
+public class ClaimRequest implements java.io.Serializable {
 
     private String claimId;
     private String itemId;
