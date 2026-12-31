@@ -1,50 +1,61 @@
 
-import models.Student;
-import models.Admin;
-import models.Person;
-import services.AuthService;
+import models.Item;
+import models.LostItem;
+import models.FoundItem;
+import services.ItemService;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        AuthService authService = new AuthService();
+        ItemService service = new ItemService();
 
-        Student student = new Student(
-                "Ali",
-                "ali@university.edu",
+        LostItem laptop = new LostItem(
+                "L001",
+                "Laptop",
+                "Black HP laptop",
+                "Library",
+                "31-12-2026",
                 "ST101",
-                "Software Engineering",
-                "3rd"
+                "No reward"
         );
 
-        Admin admin = new Admin(
-                "Ahmed",
-                "admin@university.edu",
-                "AD101",
-                "Super Admin"
+        FoundItem wallet = new FoundItem(
+                "F001",
+                "Wallet",
+                "Brown leather wallet",
+                "Cafeteria",
+                "31-12-2026",
+                "ST102",
+                "Security Office"
         );
 
-        // Register demo users
-        authService.registerUser(student, "12345");
-        authService.registerUser(admin, "admin123");
+        // Add items
+        service.addItem(laptop);
+        service.addItem(wallet);
 
-        // Test student login
-        Person user1 = authService.login("ST101", "12345");
+        // Display all items
+        System.out.println("ALL ITEMS:");
 
-        if (user1 != null) {
-            System.out.println("Login successful!");
-            System.out.println("Name: " + user1.getName());
-            System.out.println("Role: " + user1.getRole());
-        } else {
-            System.out.println("Invalid login!");
+        for (Item item : service.getAllItems()) {
+            System.out.println(item.getDisplaySummary());
         }
 
-        // Test incorrect password
-        Person user2 = authService.login("ST101", "wrong");
+        // Search an item
+        System.out.println("\nSEARCH RESULTS:");
 
-        if (user2 == null) {
-            System.out.println("Incorrect password rejected.");
+        for (Item item : service.searchItems("Laptop")) {
+            System.out.println(item.getItemName());
         }
+
+        // Display found items
+        System.out.println("\nFOUND ITEMS: "
+                + service.getFoundItems().size());
+
+        // Update status
+        service.updateItemStatus("F001", "Claimed");
+
+        System.out.println("Wallet Status: "
+                + service.findItemById("F001").getStatus());
     }
 }
