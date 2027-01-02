@@ -4,6 +4,7 @@ package services;
 import models.Item;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.IOException;
 
 public class ItemService {
 
@@ -106,4 +107,21 @@ public class ItemService {
         item.setStatus(status);
         return true;
     }
+
+    public void saveToFile(String filePath) throws IOException {
+        FileDataStore.saveData(items, filePath);
+    }
+
+    public static ItemService loadFromFile(String filePath)
+            throws IOException, ClassNotFoundException {
+
+        ItemService service = new ItemService();
+
+        List<Item> loadedItems = FileDataStore.loadData(filePath);
+
+        service.items.addAll(loadedItems);
+
+        return service;
+    }
+
 }
