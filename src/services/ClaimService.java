@@ -6,6 +6,8 @@ import models.ClaimRequest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.IOException;
+import java.io.Serializable;
 
 public class ClaimService {
 
@@ -170,4 +172,44 @@ public class ClaimService {
     public List<ClaimRequest> getAllClaims() {
         return new ArrayList<>(claims);
     }
+
+    public void saveToFile(String filePath) throws IOException {
+
+        ClaimStorageData data =
+                new ClaimStorageData(claims, nextClaimNumber);
+
+        FileDataStore.saveData(data, filePath);
+    }
+
+    public static ClaimService loadFromFile(
+            String filePath, ItemService itemService)
+            throws IOException, ClassNotFoundException {
+
+        ClaimStorageData data =
+                FileDataStore.loadData(filePath);
+
+        ClaimService service = new ClaimService(itemService);
+
+        service.claims.addAll(data.claims);
+        service.nextClaimNumber = data.nextClaimNumber;
+
+        return service;
+    }
+
+    // Stores claims and the next claim number together.
+    private static class ClaimStorageData implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        private List<ClaimRequest> claims;
+        private int nextClaimNumber;
+
+        public ClaimStorageData(
+                List<ClaimRequest> claims, int nextClaimNumber) {
+
+            this.claims = new ArrayList<>(claims);
+            this.nextClaimNumber = nextClaimNumber;
+        }
+    }
+
 }
